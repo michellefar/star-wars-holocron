@@ -1,0 +1,469 @@
+O trabalho deve ser entregue usando GitHub. Deve ser criado um novo repositório e o link deve ser enviado por email para: chalkmaster@gmail.com
+
+Assunto: [WEB] Trabalho final
+
+Data de entrega: Até o dia da Prova
+
+---
+
+Quem não conseguiu seguir pelo passo a passo do trabalho que ta no AVA, pode entregar um trabalho diferente, fazendo o mesmo deste vídeo aqui: https://www.youtube.com/watch?v=SOnKPeOqbGM
+
+Demorei a conseguir mandar um, pois praticamente todo vídeo que eu encontrava já não "funcionava mais" da forma que estava ali devido a evolução das APIs, que é o mesmo caso do que está no AVA.
+
+
+
+Não é nada que ler a documentação não resolva, mas como sei que é um pouco mais complicado quando não se domina alguns conceitos, estou dando esta segunda opção.
+
+
+
+Quem já seguiu no outro (abaixo), pode considerar o outro (abaixo).
+
+---
+
+Tutorial: Criando um App "Holocron" de Star Wars com TanStack Router (create-react-router)
+Bem-vindo, jovem Padawan! Neste tutorial, vamos adaptar o projeto de exemplo (em TypeScript) criado pelo npx create-react-router@latest para construir uma aplicação React que consulta personagens de Star Wars.
+
+O comando npx create-react-router@latest instala o TanStack Router, uma ferramenta moderna que usa roteamento baseado em arquivos (file-based routing). Vamos usar essa estrutura, que não possui pasta src/, e sim uma pasta app/.
+
+O que vamos construir:
+
+Uma página inicial que lista os personagens da API pública SWAPI (The Star Wars API).
+
+Uma página de detalhes que, ao clicar em um personagem, exibe informações completas sobre ele.
+
+Estilização temática de Star Wars em CSS.
+
+Parte 0: Pré-requisitos (O Treinamento Jedi)
+(Esta parte permanece a mesma)
+
+Node.js e npm: Essencial. Acesse nodejs.org e baixe a versão LTS.
+
+Editor de Código: Recomendamos o Visual Studio Code (VS Code).
+
+Conhecimento Básico: Fundamentos de React (Componentes, JSX, Props, State).
+
+Parte 1: Iniciando o Projeto (Forjando o Sabre de Luz)
+(Esta parte permanece a mesma)
+
+Abra seu terminal e navegue até a pasta onde deseja criar seu projeto.
+
+Execute o comando de criação:
+
+npx create-react-router@latest
+Siga as instruções:
+
+Project name:: Digite star-wars-holocron
+
+Escolha React e TypeScript.
+
+Acesse a pasta e instale as dependências:
+
+cd star-wars-holocron
+npm install
+Parte 2: Ajustando os Arquivos de Rota (A Estrutura Correta)
+Vamos garantir que temos os arquivos corretos em app/routes/. O TanStack Router depende de nomes de arquivos específicos.
+
+Layout Raiz (Obrigatório): app/routes/__root.tsx
+
+Este arquivo controla o layout de todas as páginas.
+
+Se o template que você baixou não o criou, por favor, crie-o.
+
+Se ele já existe (junto com outros arquivos como about.tsx, posts.tsx), apague esses outros arquivos de exemplo.
+
+Página Inicial (Obrigatório): app/routes/index.tsx
+
+Este arquivo controla a rota principal (/).
+
+Se sua pasta app/routes veio apenas com home.tsx, por favor, renomeie app/routes/home.tsx para app/routes/index.tsx.
+
+Limpe o CSS:
+
+Se existir app/routes/__root.css, apague todo o conteúdo.
+
+Vamos criar um CSS global em app/index.css (na próxima etapa).
+
+Execute o servidor:
+
+npm run dev
+Seu projeto agora está rodando em https://localhost:5173/.
+
+Parte 3: Configurando as Rotas (Roteamento Baseado em Arquivos)
+Agora que temos __root.tsx e index.tsx, vamos adicionar nossa rota de detalhes.
+
+Crie a Rota de Detalhes:
+
+Crie o arquivo: app/routes/personagem.$id.tsx
+
+Adicione este conteúdo placeholder:
+
+app/routes/personagem.$id.tsx (Novo Arquivo)
+
+import { createFileRoute } from '@tanstack/react-router';
+
+// Exportamos a rota usando createFileRoute
+// O caminho é inferido pelo nome do arquivo!
+export const Route = createFileRoute('/personagem/$id')({
+  component: DetalhePersonagem,
+});
+
+function DetalhePersonagem() {
+  // Pegamos os parâmetros da rota
+  const { id } = Route.useParams();
+
+  return (
+    <div>
+      <h2>Detalhes do Personagem</h2>
+      <p>ID do Personagem: {id}</p>
+    </div>
+  );
+}
+Atualize o app/root.tsx para incluir o CSS global:
+
+Crie o arquivo: app/index.css (na pasta app/)
+
+Edite o app/root.tsx para importar este CSS:
+
+app/root.tsx (Atualizar)
+
+// ... outros imports
+import { RouterProvider, createRouter } from '@tanstack/react-router';
+
+// Importe o CSS global
+import './index.css';
+
+// ... (o resto do arquivo pode permanecer o mesmo)
+Parte 4: Adaptando os Componentes de Rota
+app/routes/__root.tsx (O Templo Jedi / Layout)
+
+Substitua o conteúdo de app/routes/__root.tsx por:
+
+import { createRootRoute, Link, Outlet } from '@tanstack/react-router';
+import './__root.css'; // Vamos criar este CSS para o layout
+
+export const Route = createRootRoute({
+  component: RootLayout,
+});
+
+function RootLayout() {
+  return (
+    <div className="container">
+      <header className="header">
+        <Link to="/">
+          <h1>Holocron de Star Wars</h1>
+        </Link>
+      </header>
+      <main>
+        {/* O Outlet renderiza a rota filha (Index ou Detalhe) */}
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+app/routes/index.tsx (O Conselho / Lista)
+
+Substitua o conteúdo de app/routes/index.tsx (o arquivo que você renomeou de home.tsx) pelo placeholder:
+
+import { createFileRoute } from '@tanstack/react-router';
+
+export const Route = createFileRoute('/')({
+  component: Index,
+});
+
+function Index() {
+  return <h2>Lista de Personagens</h2>;
+}
+Neste ponto, seu app deve carregar o layout e a página "Lista de Personagens". Se você navegar para https://localhost:5173/personagem/1, ele deve carregar o componente DetalhePersonagem e mostrar "ID do Personagem: 1".
+
+Parte 5: Estilização Global (A Força)
+Importe uma fonte no index.html
+
+index.html (na raiz do projeto)
+
+<head>
+  <!-- ... -->
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link
+    href="[https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&display=swap](https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&display=swap)"
+    rel="stylesheet"
+  />
+  <title>Holocron de Star Wars</title>
+</head>
+Adicione o CSS Global em app/index.css
+
+app/index.css
+
+/* Reset básico */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Exo 2', sans-serif;
+  background-color: #000;
+  color: #eee;
+}
+a {
+  color: #ffe81f;
+  text-decoration: none;
+  transition: color 0.2s ease-in-out;
+}
+a:hover { color: #fff; }
+h1, h2, h3 {
+  color: #ffe81f;
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+CSS do Layout em app/routes/__root.css
+
+app/routes/__root.css (Crie este arquivo se não existir)
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+.header {
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #ffe81f;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+.header h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  letter-spacing: 2px;
+}
+Parte 6: Buscando Dados com "Loaders" (O jeito TanStack)
+Crie um arquivo de Tipos:
+
+app/types.ts (Novo Arquivo)
+
+export interface Personagem {
+  name: string;
+  height: string;
+  mass: string;
+  hair_color: string;
+  skin_color: string;
+  eye_color: string;
+  birth_year: string;
+  gender: string;
+  url: string;
+}
+export interface SwapiPeopleResponse {
+  results: Personagem[];
+}
+Helper para extrair ID (em TypeScript):
+
+app/utils.ts (Novo Arquivo)
+
+export function extrairId(url: string): string {
+  const urlSemBarra = url.endsWith('/') ? url.slice(0, -1) : url;
+  return urlSemBarra.split('/').pop() || '';
+}
+Atualizando app/routes/index.tsx (Lista) com Loader:
+
+Substitua o conteúdo de app/routes/index.tsx:
+
+import { createFileRoute, Link, useLoaderData, useNavigation } from '@tanstack/react-router';
+import { extrairId } from '../utils';
+import type { Personagem, SwapiPeopleResponse } from '../types';
+import './ListaPersonagens.css'; // Vamos criar este CSS
+
+// 1. O Loader é definido aqui
+async function fetchPersonagens(): Promise<Personagem[]> {
+  const res = await fetch('[https://swapi.dev/api/people/](https://swapi.dev/api/people/)');
+  if (!res.ok) {
+    throw new Error('Não foi possível buscar os personagens.');
+  }
+  const data = (await res.json()) as SwapiPeopleResponse;
+  return data.results;
+}
+
+export const Route = createFileRoute('/')({
+  // 2. Associamos o loader à rota
+  loader: fetchPersonagens,
+  component: Index,
+});
+
+function Index() {
+  // 3. Pegamos os dados com useLoaderData
+  const personagens = Route.useLoaderData();
+  const navigation = useNavigation();
+
+  // 4. Feedback de loading (o TanStack usa 'pending')
+  if (navigation.state === 'pending') {
+    return <div className="loading">Carregando a galáxia...</div>;
+  }
+
+  return (
+    <>
+      <h2>Personagens</h2>
+      <div className="lista-personagens">
+        {personagens.map((personagem) => {
+          const id = extrairId(personagem.url);
+          return (
+            <Link
+              // 5. Usamos o 'to' e 'params' do TanStack Router
+              to="/personagem/$id"
+              params={{ id }}
+              key={id}
+              className="card-personagem"
+            >
+              <h3>{personagem.name}</h3>
+              <p>Ano de Nasc.: {personagem.birth_year}</p>
+            </Link>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+Atualizando app/routes/personagem.$id.tsx (Detalhe) com Loader:
+
+Substitua o conteúdo de app/routes/personagem.$id.tsx:
+
+import { createFileRoute, Link, useLoaderData, useNavigation } from '@tanstack/react-router';
+import type { Personagem } from '../types';
+import './DetalhePersonagem.css'; // Vamos criar este CSS
+
+// 1. O Loader recebe os parâmetros
+async function fetchPersonagem({ params }: { params: { id: string } }): Promise<Personagem> {
+  const res = await fetch(`https://swapi.dev/api/people/${params.id}/`);
+  if (!res.ok) {
+    throw new Error('Não foi possível buscar este personagem.');
+  }
+  return (await res.json()) as Personagem;
+}
+
+export const Route = createFileRoute('/personagem/$id')({
+  // 2. Associamos o loader
+  loader: fetchPersonagem,
+  component: DetalhePersonagem,
+});
+
+function DetalhePersonagem() {
+  // 3. Pegamos os dados e os parâmetros
+  const personagem = Route.useLoaderData();
+  const navigation = useNavigation();
+
+  if (navigation.state === 'pending') {
+    return <div className="loading">Carregando dados do Holocron...</div>;
+  }
+
+  return (
+    <div className="detalhe-personagem">
+      <Link to="/" className="link-voltar">
+        &larr; Voltar para a lista
+      </Link>
+
+      <h2>{personagem.name}</h2>
+
+      <div className="info-grid">
+        <div className="info-item">
+          <strong>Altura:</strong> {personagem.height} cm
+        </div>
+        <div className="info-item">
+          <strong>Peso:</strong> {personagem.mass} kg
+        </div>
+        {/* ... (resto dos campos) ... */}
+        <div className="info-item">
+          <strong>Cor do Cabelo:</strong> {personagem.hair_color}
+        </div>
+        <div className="info-item">
+          <strong>Cor da Pele:</strong> {personagem.skin_color}
+        </div>
+        <div className="info-item">
+          <strong>Cor dos Olhos:</strong> {personagem.eye_color}
+        </div>
+        <div className="info-item">
+          <strong>Ano de Nasc.:</strong> {personagem.birth_year}
+        </div>
+        <div className="info-item">
+          <strong>Gênero:</strong> {personagem.gender}
+        </div>
+      </div>
+    </div>
+  );
+}
+Parte 7: Estilização dos Componentes (O Toque Final)
+Crie os arquivos CSS que faltam (dentro da pasta app/routes/).
+
+app/routes/ListaPersonagens.css (Novo Arquivo)
+
+.lista-personagens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+.card-personagem {
+  background-color: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 1.5rem;
+  transition: all 0.3s ease;
+  display: block;
+}
+.card-personagem:hover {
+  border-color: #ffe81f;
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(255, 232, 31, 0.1);
+}
+.card-personagem h3 { color: #ffe81f; margin-top: 0; }
+.card-personagem p { color: #ccc; font-size: 0.9rem; }
+.loading {
+  font-size: 1.5rem;
+  color: #ffe81f;
+  text-align: center;
+  padding: 3rem;
+}
+app/routes/DetalhePersonagem.css (Novo Arquivo)
+
+.detalhe-personagem {
+  background-color: #111;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 2rem;
+}
+.link-voltar {
+  display: inline-block;
+  margin-bottom: 2rem;
+  font-size: 1rem;
+  color: #ccc;
+}
+.link-voltar:hover { color: #ffe81f; }
+.detalhe-personagem h2 {
+  font-size: 2.5rem;
+  text-align: center;
+  border-bottom: 1px solid #ffe81f;
+  padding-bottom: 1rem;
+}
+.info-grid {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+.info-item {
+  background: #1a1a1a;
+  padding: 1rem;
+  border-radius: 5px;
+  font-size: 1.1rem;
+}
+.info-item strong {
+  color: #ffe81f;
+  margin-right: 0.5rem;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+Conclusão: A Força está com Você!
+Agora sim! Adaptamos o tutorial para a estrutura de arquivos correta:
+
+Estrutura Correta: Usamos app/routes/__root.tsx (para o layout) e app/routes/index.tsx (para a página /).
+
+TanStack Router: Usamos createFileRoute, useLoaderData, e useParams da forma correta.
+
+Loaders: Nossos dados são carregados antes da renderização da rota.
+
+TypeScript: Mantivemos a segurança de tipos.
+
+Que a Força esteja com você em sua jornada de desenvolvimento!
+
